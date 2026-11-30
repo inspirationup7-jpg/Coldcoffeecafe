@@ -15,13 +15,19 @@ header{text-align:center;padding:12px 0 20px}
 h1{margin:4px 0 2px;font-size:28px;color:var(--accent)}
 header p{margin:0;color:var(--muted);font-size:14px}
 h2{font-size:16px;margin:22px 0 10px}
+h3{font-size:17px;margin:20px 0 8px;color:var(--accent)}
 .tables{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .tables button{padding:12px 0;border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;font-size:17px;font-weight:700;cursor:pointer}
 .tables button.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+#search{width:100%;padding:12px 14px;border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;font-size:16px}
+#chips{position:sticky;top:0;z-index:5;background:var(--bg);overflow-x:auto;white-space:nowrap;padding:10px 0;margin-top:8px}
+#chips button{display:inline-block;margin-right:8px;padding:8px 14px;border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:20px;font-size:14px;font-weight:600;cursor:pointer}
+.sec{scroll-margin-top:60px}
 .item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
-.name{font-weight:700;font-size:17px}
+.name{font-weight:700;font-size:16px}
+.desc{color:var(--muted);font-size:12px;margin-top:2px}
 .price{color:var(--muted);margin-top:2px}
-.qty{display:flex;align-items:center;gap:12px}
+.qty{display:flex;align-items:center;gap:12px;flex-shrink:0}
 .qty button{width:36px;height:36px;border-radius:50%;border:1px solid var(--accent);background:var(--bg);color:var(--accent);font-size:20px;font-weight:700;cursor:pointer}
 .qty b{min-width:20px;text-align:center;font-size:17px}
 .big{width:100%;margin-top:8px;padding:14px;border:2px solid var(--accent);background:var(--card);color:var(--accent);border-radius:14px;font-size:16px;font-weight:700;cursor:pointer}
@@ -30,7 +36,7 @@ h2{font-size:16px;margin:22px 0 10px}
 .bill.open{display:block}
 .oh{font-weight:800;margin-top:12px;color:var(--accent)}
 .oh:first-child{margin-top:0}
-.row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line)}
+.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}
 .sub{display:flex;justify-content:space-between;padding:6px 0;font-weight:700}
 .sum{margin-top:12px;padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .sum div{display:flex;justify-content:space-between;padding:3px 0}
@@ -58,6 +64,8 @@ h2{font-size:16px;margin:22px 0 10px}
   <div class="tables" id="tables"></div>
 
   <h2>2. Menu (jitne chahiye utne chunein)</h2>
+  <input id="search" type="search" placeholder="🔍 Item dhundhein (jaise paneer, shake)">
+  <div id="chips"></div>
   <div id="menu"></div>
 
   <button class="big" id="waiter">🔔 Waiter ko bulayein</button>
@@ -78,10 +86,27 @@ h2{font-size:16px;margin:22px 0 10px}
 
 <script>
 var LINK="https://wa.me/919302553910";
-var ITEMS=[{name:"Masala Chai",price:20,icon:"🍵"},{name:"Cold Coffee",price:80,icon:"🥤"},{name:"Hot Coffee",price:90,icon:"☕"},{name:"Black Coffee",price:50,icon:"☕"},{name:"Lemon Tea",price:80,icon:"🍋"},{name:"Green Tea",price:80,icon:"🍵"},{name:"Ice Blue",price:100,icon:"🧊"},{name:"Cold Brew",price:120,icon:"🥤"},{name:"Redbull Ice Tea",price:150,icon:"🥤"},{name:"Ice Coffee",price:100,icon:"🧊"}];
+var MENU=[
+{n:"☕ Tea, Coffee & Refreshment",i:[["Tea",10],["Coffee",20],["Cold Coffee",79],["Cold Coffee (Ice Cream)",99],["Mojito",69],["Blue Lagoon",69],["Lassi",60],["Masala Cold Drink",60],["Lemon Soda / Sweet Lime",60]]},
+{n:"🥤 Shakes",i:[["Banana Shake",99],["Butter Scotch Shake",120],["Chocolate Shake",120],["Oreo Shake",120],["KitKat Shake",120],["Strawberry Shake",120]]},
+{n:"🍲 Soup (Veg)",i:[["Veg Sweet Corn Soup",80],["Veg Manchow Soup",80],["Veg Hot and Sour Soup",80],["Veg Lemon Coriander Soup",80]]},
+{n:"🍲 Soup (Non-Veg)",i:[["Chicken Sweet Corn Soup",99],["Chicken Manchow Soup",99],["Chicken Hot & Sour Soup",99],["Chicken Coriander Soup",99]]},
+{n:"🍟 Starters (Veg)",i:[["Crispy Corn Pepper Salt (Dry)",159],["French Fries (Salted)",99],["Pepi Peri Fries",149],["Honey Chilli Potato",189],["Chilli Mushroom (Dry)",199],["Chilly Paneer (Dry, Semi Gravy)",239],["Paneer 65 (Dry)",239],["Tandoori Paneer Tikka",259]]},
+{n:"🍗 Starters (Non-Veg)",i:[["Chilly Chicken (Dry, Semi Gravy)",250],["Chicken 65 (Dry)",250],["Chicken Lollipop (6 Pcs)",280],["Tandoori Chicken Tikka",300],["Apollo Fish (Boneless)",320],["Chilly Fish (Boneless)",320],["Prawns 65",400],["Garlic Prawns (Semi Gravy)",400]]},
+{n:"🍱 Thali",i:[["Veg Thali",120,"Chawal, dal, veg sabji curry, veg fry, raita, salad, papad, achar, pani bottle 500ml"],["Veg Thali (Special)",150,"Veg thali + 2 tandoori roti + 1 scoop ice cream"],["Paneer Thali",200,"Chawal, dal, paneer sabji curry, veg fry, raita, salad, papad, achar, 2 tandoori roti, ice cream, pani bottle"],["Egg Curry Thali",150,"Chawal, dal, anda curry, raita, salad, papad, achar, 2 tandoori roti, ice cream, pani bottle"],["Chicken Curry Thali",200,"Chawal, dal, chicken curry, raita, salad, papad, achar, 2 tandoori roti, ice cream, pani bottle"],["Fish Curry Thali",200,"Chawal, dal, machli curry, raita, salad, papad, achar, 2 tandoori roti, ice cream, pani bottle"],["Extra Chawal",20],["Roti (per piece)",10]]},
+{n:"🥘 Veg Curries",i:[["Paneer Butter Masala",250],["Shahi Paneer",270],["Kadhai Paneer",250],["Paneer Tikka Masala",260],["Paneer Bhurji",250],["Paneer Bhurji Curry",290],["Paneer Masala",250],["Mushroom Masala",260],["Kadhai Mushroom",250],["Aloo Gobhi Masala",160],["Aloo Gobhi (Dry)",260],["Jeera Aloo",250],["Kashmiri Aloodum",220],["Aloo Gobhi Mutter (Dry)",260],["Aloo Gobhi Mutter Masala",260],["Bhindi Fry",160],["Mix Veg",160],["Veg Kohlapuri",230],["Veg Nizami Handi",230],["Chana Masala",170],["Kaju Curry",380],["Kaju Paneer",270],["Kaju Paneer Mutter",290]]},
+{n:"🍛 Non-Veg Curries",i:[["Chicken Masala",250],["Chicken Curry",250],["Chicken Tikka Masala",280],["Chicken Lapeta",280],["Butter Chicken Masala",280],["Chicken Kadhai",280],["Chicken Handi",280],["Chicken Kolhapuri",280],["Chicken Hyderabadi",280],["Chicken Rara Special",320],["Murg Afghani",280],["Chicken Kalimirch",280],["Prawns Masala",430],["Prawns Curry",430],["Zhinga Kali Mirch",430]]},
+{n:"🥚 Egg Items",i:[["Egg Masala",140],["Egg Omelette",80],["Egg Bhurji",120],["Egg Bhurji Curry",150],["Boiled Egg (3 Nos)",60]]},
+{n:"🫘 Dal",i:[["Dal Fry (Full)",120],["Dal Fry (Half)",70],["Yellow Dal Tadka",180],["Lahsooni Dal (Full)",150],["Lahsooni Dal (Half)",80],["Dal Egg Tadka",180]]},
+{n:"🫓 Indian Bread",i:[["Plain Roti (Tandoori)",20],["Butter Tandoori Roti",25],["Lachcha Paratha",40],["Plain Naan",40],["Butter Naan",50],["Butter Garlic Naan",60],["Cheese Naan",70],["Plain Kulcha",40],["Masala Kulcha",60],["Aloo Paratha (Tandoori)",60]]},
+{n:"🍚 Rice",i:[["Plain Steamed Rice (Full)",80],["Plain Steamed Rice (Half)",50],["Jeera Rice",150],["Curd Rice",160]]},
+{n:"🍜 Fried Rice & Noodles",i:[["Veg Fried Rice",160],["Schezwan Fried Rice",199],["Veg Hukka Noodles",180],["Schezwan Veg Hukka Noodles",199],["Chicken Fried Rice",199],["Chicken Schezwan Fried Rice",239],["Chicken Hukka Noodles",199],["Chicken Schezwan Noodles",239]]},
+{n:"🍗 Biryani",i:[["Chicken Dum Biryani (Half)",160],["Chicken Dum Biryani (Full)",260],["Egg Biryani (Fry)",160],["Veg Biryani (Fry)",160]]},
+{n:"🥗 Salad, Papad & Curd",i:[["Green Salad",80],["Chopping (Green Mix) Salad",99],["Plain Papad (Baked)",30],["Plain Papad (Fry)",30],["Masala Papad (Baked)",70],["Masala Papad (Fry)",70],["Plain Curd (Dahi)",60],["Mix Raita (Dahi)",80]]}
+];
+
 var KEY="ccc_orders3", EXPIRY=8*60*60*1000;
-var table=null, cart=[], orders=[];
-ITEMS.forEach(function(){cart.push(0)});
+var table=null, cart=[], orders=[], ITEMS=[];
 
 try{
   var s=localStorage.getItem(KEY);
@@ -97,16 +122,52 @@ for(var i=1;i<=5;i++){(function(n){
   tEl.appendChild(b);
 })(i)}
 
-var mEl=document.getElementById("menu");
-ITEMS.forEach(function(it,idx){
-  var d=document.createElement("div");d.className="item";
-  d.innerHTML='<div><div class="name">'+it.icon+' '+it.name+'</div><div class="price">₹ '+it.price+'</div></div>'+
-  '<div class="qty"><button aria-label="kam">−</button><b id="q'+idx+'">0</b><button aria-label="zyada">+</button></div>';
-  var bs=d.querySelectorAll("button");
-  bs[0].onclick=function(){if(cart[idx]>0){cart[idx]--;refresh()}};
-  bs[1].onclick=function(){if(cart[idx]<20){cart[idx]++;refresh()}};
-  mEl.appendChild(d);
+var mEl=document.getElementById("menu"), chipEl=document.getElementById("chips"), secs=[];
+MENU.forEach(function(c,ci){
+  var sec=document.createElement("div");sec.className="sec";
+  var h=document.createElement("h3");h.textContent=c.n;sec.appendChild(h);
+  var chip=document.createElement("button");chip.textContent=c.n;
+  chip.onclick=function(){sec.scrollIntoView({behavior:"smooth"})};
+  chipEl.appendChild(chip);
+  var rows=[];
+  c.i.forEach(function(x){
+    var idx=ITEMS.length;
+    ITEMS.push({name:x[0],price:x[1]});
+    cart.push(0);
+    var d=document.createElement("div");d.className="item";
+    var left=document.createElement("div");
+    var nm=document.createElement("div");nm.className="name";nm.textContent=x[0];
+    left.appendChild(nm);
+    if(x[2]){var ds=document.createElement("div");ds.className="desc";ds.textContent=x[2];left.appendChild(ds)}
+    var pr=document.createElement("div");pr.className="price";pr.textContent="₹ "+x[1];
+    left.appendChild(pr);
+    var q=document.createElement("div");q.className="qty";
+    var minus=document.createElement("button");minus.textContent="−";minus.setAttribute("aria-label","kam");
+    var cnt=document.createElement("b");cnt.id="q"+idx;cnt.textContent="0";
+    var plus=document.createElement("button");plus.textContent="+";plus.setAttribute("aria-label","zyada");
+    minus.onclick=function(){if(cart[idx]>0){cart[idx]--;refresh()}};
+    plus.onclick=function(){if(cart[idx]<20){cart[idx]++;refresh()}};
+    q.appendChild(minus);q.appendChild(cnt);q.appendChild(plus);
+    d.appendChild(left);d.appendChild(q);
+    sec.appendChild(d);
+    rows.push({el:d,n:x[0].toLowerCase()});
+  });
+  mEl.appendChild(sec);
+  secs.push({el:sec,rows:rows});
 });
+
+document.getElementById("search").oninput=function(){
+  var v=this.value.toLowerCase().trim();
+  secs.forEach(function(s){
+    var any=false;
+    s.rows.forEach(function(r){
+      var show=r.n.indexOf(v)>-1;
+      r.el.style.display=show?"":"none";
+      if(show)any=true;
+    });
+    s.el.style.display=any?"":"none";
+  });
+};
 
 function toast(t){var e=document.getElementById("toast");e.textContent=t;e.classList.add("show");setTimeout(function(){e.classList.remove("show")},3500)}
 function send(msg){
@@ -136,7 +197,7 @@ function renderBill(){
   var h="";
   orders.forEach(function(o,k){
     h+='<div class="oh">Order '+(k+1)+' ('+tm(o.t)+')</div>';
-    o.items.forEach(function(b){h+='<div class="row"><span>'+b.q+' x '+b.name+'</span><span>₹ '+(b.price*b.q)+'</span></div>'});
+    o.items.forEach(function(b){h+='<div class="row"><span></span><span>₹ '+(b.price*b.q)+'</span></div>'.replace('<span></span>','<span>'+b.q+' x '+String(b.name).replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</span>')});
     h+='<div class="sub"><span>Order '+(k+1)+' ka bill</span><span>₹ '+o.total+'</span></div>';
   });
   var tot=allTotal();
@@ -207,4 +268,4 @@ document.getElementById("clearBtn").onclick=function(){
 renderBill();refresh();
 </script>
 </body>
-  </html>
+                                                                                  </html>
